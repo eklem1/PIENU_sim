@@ -33,6 +33,14 @@
 #include "G4SystemOfUnits.hh"
 #include "G4PhysicalConstants.hh"
 
+#include "MyScaled.hh"
+#include "G4eplusAnnihilation.hh"
+#include "G4PenelopeAnnihilationModel.hh"
+
+// #include "G4ComptonScattering.hh"
+// #include "G4PenelopeComptonModel.hh"
+
+
 PhysicsList::PhysicsList(G4String physicsList) : G4VModularPhysicsList()
 {
     G4LossTableManager::Instance();    
@@ -187,6 +195,46 @@ void PhysicsList::ConstructProcess()
       fManager ->SetProcessOrdering(poldecay, idxPostStep);
       fManager ->SetProcessOrdering(poldecay, idxAtRest);
     }
+
+    /////////////
+    auto* gamma = G4Gamma::GammaDefinition();
+    auto* pm = gamma->GetProcessManager();
+    auto* pv = pm->GetProcessList();
+
+    for (int i=0; i<pv->size(); ++i)
+    {
+        auto* proc = (*pv)[i];
+        G4cout << "NAME " << proc->GetProcessName() << G4endl;
+
+        if (proc->GetProcessName() == "compt")
+        {
+            G4cout << "could replace compton" << G4endl;
+            // auto* comp = dynamic_cast<G4eplusAnnihilation*>(proc);
+            // comp->SetEmModel(new MyScaled());
+        }
+    }
+
+    auto* positron = G4Positron::PositronDefinition();
+    pm = positron->GetProcessManager();
+    pv = pm->GetProcessList();
+
+    for (int i=0; i<pv->size(); ++i)
+    {
+        auto* proc = (*pv)[i];
+        G4cout << "NAME " << proc->GetProcessName() << G4endl;
+
+        if (proc->GetProcessName() == "annihil")
+        {
+            G4cout << "Replacing Annihilation model" << G4endl;
+            auto* comp = dynamic_cast<G4eplusAnnihilation*>(proc);
+            comp->SetEmModel(new MyScaled());
+        }
+    }
+
+    // auto* compton = new G4ComptonScattering;
+    // compton->SetEmModel(new MyScaled());
+    // photonPM->AddDiscreteProcess(compton);
+
 
     AddStepMax();
 }

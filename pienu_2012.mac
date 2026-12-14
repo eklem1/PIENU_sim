@@ -9,12 +9,13 @@
 /decay/external # Call external decay generator
 /radiative/mu_or_e 0 # choose pi->e nu (g)
 
+#/process/em/setBiasingFactor annihil 1.5 false   # this scales it up by +10% (0.9 for -10%)
 
-# /process/em/AddEmRegion Region none #does this work at all?
+# # For bremsstrahlung: - is this working???
+#/process/em/setBiasingFactor eBrem 200 false 
 
-/process/list
 
-
+# /process/list
 # /process/inactivate eBrem
 # /process/inactivate CoulombScat
 # /process/inactivate phot
@@ -41,6 +42,10 @@
 # beam from Luca's approximation of the data
 /beam/FromData 7 #-> 2012 data in new primary gen action
 
+
+#print out values
+/process/em/printParameters
+
 #new things from Ivan for positron gun
 # /gun/energy 70.0 # in MeV units 
 # /gun/angle 0.0 # in degree units
@@ -49,5 +54,5 @@
 # /run/particle/dumpOrderingParam
 
 #Number of events to simulate
-# /run/beamOn 200
-/run/beamOn 1600000
+/run/beamOn 200
+#/run/beamOn 1600000
