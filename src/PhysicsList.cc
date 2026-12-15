@@ -33,7 +33,7 @@
 #include "G4SystemOfUnits.hh"
 #include "G4PhysicalConstants.hh"
 
-#include "MyScaled.hh"
+#include "MyPenelopeAnnihilationModel.hh"
 #include "G4eplusAnnihilation.hh"
 #include "G4PenelopeAnnihilationModel.hh"
 
@@ -218,23 +218,54 @@ void PhysicsList::ConstructProcess()
     pm = positron->GetProcessManager();
     pv = pm->GetProcessList();
 
-    for (int i=0; i<pv->size(); ++i)
-    {
+    for (int i=0; i<pv->size(); ++i){
         auto* proc = (*pv)[i];
         G4cout << "NAME " << proc->GetProcessName() << G4endl;
 
-        if (proc->GetProcessName() == "annihil")
-        {
+        if (proc->GetProcessName() == "annihil"){
             G4cout << "Replacing Annihilation model" << G4endl;
-            auto* comp = dynamic_cast<G4eplusAnnihilation*>(proc);
-            comp->SetEmModel(new MyScaled());
+
+            //first remove the old one:
+            pm->RemoveProcess(proc);
+
+            //then put in the new one
+            auto* annihilation = new G4eplusAnnihilation();
+            auto* model = new MyPenelopeAnnihilationModel();
+
+            model->SetLowEnergyLimit(0.1*keV);
+            model->SetHighEnergyLimit(100.0*GeV);
+
+            annihilation->SetEmModel(model, 1); //assigns the model to slot 1 of the process
+            // annihilation->AddEmModel(1, model); //registers the model with the EM model manager
+
+            pm->AddProcess(annihilation, 0, -1, 4);
+
+        //     //older way - not really working
+        //     // // auto* comp = dynamic_cast<G4PenelopeAnnihilationModel*>(proc);
+        //     // // comp->SetEmModel(new MyScaled(), 1);
+        //     auto* comp = dynamic_cast<G4eplusAnnihilation*>(proc);
+        //     // comp->AddEmModel(1, new MyScaled());
+
+        //     //check it worked
+
+        //     G4cout << "Annihilation models:" << G4endl;
+
+        //     for (G4int j = 0; j < 5; ++j)
+        //     {
+        //         auto* model = comp->GetModelByIndex(j);
+
+        //         if (model)
+        //         {
+        //             G4cout << "Model " << j
+        //                   << ": " << model->GetName()
+        //                   << "  Emin = " << model->LowEnergyLimit()/MeV
+        //                   << " MeV, Emax = "
+        //                   << model->HighEnergyLimit()/MeV
+        //                   << " MeV" << G4endl;
+        //         }
+        //     }
         }
     }
-
-    // auto* compton = new G4ComptonScattering;
-    // compton->SetEmModel(new MyScaled());
-    // photonPM->AddDiscreteProcess(compton);
-
 
     AddStepMax();
 }

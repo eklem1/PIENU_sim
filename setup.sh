@@ -8,7 +8,7 @@ module load root
 
 source cd /share/Geant4-10.6.0/geant4make/geant4make.sh
 
-cd /home/eklem1/projects/def-kopio/eklem1/PIENU/pienu_2025/pienu_build
+cd /home/eklem1/projects/def-kopio/eklem1/PIENU/csVary_pienu_2025//pienu_build
 export G4WORKDIR=$PWD
 export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/home/mischke/mc/log4cpp/lib
 export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$ROOTSYS/lib

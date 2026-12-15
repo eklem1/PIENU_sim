@@ -30,6 +30,12 @@
 #include <cerrno> // for errno 
 #include <cstdio> // for perror()
 
+#include "G4Positron.hh"
+#include "G4eplusAnnihilation.hh"
+#include "G4ProcessManager.hh"
+#include "G4ProcessVector.hh"
+#include "G4SystemOfUnits.hh"
+
 // Default Constructor
 //
 RunAction::RunAction()
@@ -1156,6 +1162,32 @@ void RunAction::FillTriggeredHistos() {
 void RunAction::BeginOfRunAction(const G4Run* aRun) {
 
     G4cout << "### Run " << aRun->GetRunID() << " start ###" << G4endl;
+
+    //for checking my custom processes with scaling are working
+    auto* positron = G4Positron::PositronDefinition();
+    auto* pm = positron->GetProcessManager();
+    auto* pv = pm->GetProcessList();
+
+    for (G4int i = 0; i < pv->size(); ++i){
+        auto* proc = (*pv)[i];
+
+        if (proc->GetProcessName() == "annihil"){
+            auto* comp = dynamic_cast<G4eplusAnnihilation*>(proc);
+
+            if (comp){
+                size_t idxRegion = 0;
+
+                auto* selected = comp->SelectModelForMaterial(
+                    10.0*MeV, idxRegion
+                );
+
+                if (selected){
+                    G4cout << "Selected annihilation model: "
+                           << selected->GetName() << G4endl;
+                }
+            }
+        }
+    }
 
     // Open Root
     OpenRoot();
