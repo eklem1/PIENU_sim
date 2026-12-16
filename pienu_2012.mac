@@ -10,11 +10,7 @@
 /radiative/mu_or_e 0 # choose pi->e nu (g)
 
 
-# /process/em/AddEmRegion Region none #does this work at all?
-
-/process/list
-
-
+# /process/list
 # /process/inactivate eBrem
 # /process/inactivate CoulombScat
 # /process/inactivate phot
@@ -49,5 +45,5 @@
 # /run/particle/dumpOrderingParam
 
 #Number of events to simulate
-# /run/beamOn 200
 /run/beamOn 1600000
+#/run/beamOn 200

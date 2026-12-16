@@ -38,7 +38,8 @@ MCtree::MCtree(const char* tname1, const char* tname2)
 
   this->Clear();
   resolution = new Resolution();
-  string ConfFilename="recotest.conf";
+  // string ConfFilename="recotest.conf";
+  string ConfFilename="recotest_shiftWC3_x.conf"; //vary geometry
   ConfigFile Conf(ConfFilename.c_str());
   TrReco.Init(Conf);
 

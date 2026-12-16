@@ -323,6 +323,12 @@ G4LogicalVolume *WorldConstructor::GetPiece(void)
 
     G4LogicalVolume* logWC3 = WC3.GetPiece(); // logical volume
 
+    //shift in x for acc testing, changed for wc3 and it's frame
+    G4double  WC3_x = 0.6 * mm;
+    G4cout << "Shifting wc3 and frame by " << WC3_x << " mm in x."<< G4endl;
+
+    detectorCenter.setX(WC3_x);
+
     detectorCenter.setZ(WC3_z);
     new G4PVPlacement(0,                   // rotation
 		      detectorCenter,      // position
@@ -348,6 +354,9 @@ G4LogicalVolume *WorldConstructor::GetPiece(void)
                       0);
     
     Region->AddRootLogicalVolume(logWC3Frame);
+
+    //set center back to 0
+    detectorCenter.setX(0.0);
 
     ScintConstructor& B1 = Get<ScintConstructor>("B1");
     B1.SetWidth(100.0*mm);
