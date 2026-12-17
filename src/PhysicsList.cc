@@ -33,13 +33,18 @@
 #include "G4SystemOfUnits.hh"
 #include "G4PhysicalConstants.hh"
 
-#include "MyPenelopeAnnihilationModel.hh"
+//for modifying cross sections
 #include "G4eplusAnnihilation.hh"
-#include "G4PenelopeAnnihilationModel.hh"
+#include "MyScaledPenelopeAnnihilation.hh"
+
+#include "G4eMultipleScattering.hh"
+#include "MyScaledMSC.hh"
+
+#include "G4eIonisation.hh"
+#include "MyScaledIonisation.hh"
 
 // #include "G4ComptonScattering.hh"
 // #include "G4PenelopeComptonModel.hh"
-
 
 PhysicsList::PhysicsList(G4String physicsList) : G4VModularPhysicsList()
 {
@@ -197,23 +202,23 @@ void PhysicsList::ConstructProcess()
     }
 
     /////////////
+    //change processes for gammas
     auto* gamma = G4Gamma::GammaDefinition();
     auto* pm = gamma->GetProcessManager();
     auto* pv = pm->GetProcessList();
 
-    for (int i=0; i<pv->size(); ++i)
-    {
-        auto* proc = (*pv)[i];
-        G4cout << "NAME " << proc->GetProcessName() << G4endl;
+    // for (int i=0; i<pv->size(); ++i)
+    // {
+    //     auto* proc = (*pv)[i];
+    //     G4cout << "NAME " << proc->GetProcessName() << G4endl;
 
-        if (proc->GetProcessName() == "compt")
-        {
-            G4cout << "could replace compton" << G4endl;
-            // auto* comp = dynamic_cast<G4eplusAnnihilation*>(proc);
-            // comp->SetEmModel(new MyScaled());
-        }
-    }
+    //     if (proc->GetProcessName() == "compt")
+    //     {
+    //         G4cout << "could replace compton" << G4endl;
+    //     }
+    // }
 
+    //changed processes for positrons
     auto* positron = G4Positron::PositronDefinition();
     pm = positron->GetProcessManager();
     pv = pm->GetProcessList();
@@ -224,47 +229,51 @@ void PhysicsList::ConstructProcess()
 
         if (proc->GetProcessName() == "annihil"){
             G4cout << "Replacing Annihilation model" << G4endl;
-
             //first remove the old one:
             pm->RemoveProcess(proc);
-
             //then put in the new one
-            auto* annihilation = new G4eplusAnnihilation();
-            auto* model = new MyPenelopeAnnihilationModel();
+            auto* NewAnni = new G4eplusAnnihilation();
+            auto* model = new MyScaledPenelopeAnnihilation();
 
             model->SetLowEnergyLimit(0.1*keV);
             model->SetHighEnergyLimit(100.0*GeV);
 
-            annihilation->SetEmModel(model, 1); //assigns the model to slot 1 of the process
-            // annihilation->AddEmModel(1, model); //registers the model with the EM model manager
-
-            pm->AddProcess(annihilation, 0, -1, 4);
-
-        //     //older way - not really working
-        //     // // auto* comp = dynamic_cast<G4PenelopeAnnihilationModel*>(proc);
-        //     // // comp->SetEmModel(new MyScaled(), 1);
-        //     auto* comp = dynamic_cast<G4eplusAnnihilation*>(proc);
-        //     // comp->AddEmModel(1, new MyScaled());
-
-        //     //check it worked
-
-        //     G4cout << "Annihilation models:" << G4endl;
-
-        //     for (G4int j = 0; j < 5; ++j)
-        //     {
-        //         auto* model = comp->GetModelByIndex(j);
-
-        //         if (model)
-        //         {
-        //             G4cout << "Model " << j
-        //                   << ": " << model->GetName()
-        //                   << "  Emin = " << model->LowEnergyLimit()/MeV
-        //                   << " MeV, Emax = "
-        //                   << model->HighEnergyLimit()/MeV
-        //                   << " MeV" << G4endl;
-        //         }
-        //     }
+            NewAnni->SetEmModel(model, 1); //assigns the model to slot 1 of the process
+            pm->AddProcess(NewAnni, 0, -1, 4);
         }
+
+        if (proc->GetProcessName() == "msc"){
+            G4cout << "Replacing MSC model" << G4endl;
+            //first remove the old one:
+            pm->RemoveProcess(proc);
+
+            //then put in the new one
+            auto* newMsc = new G4eMultipleScattering();
+            auto* model = new MyScaledMSC();
+
+            model->SetLowEnergyLimit(0.1*keV);
+            model->SetHighEnergyLimit(100.0*GeV);
+
+            newMsc->SetEmModel(model, 1); //assigns the model to slot 1 of the process
+            pm->AddProcess(newMsc, -1, 1, 1);
+        }
+        
+        if (proc->GetProcessName() == "eIoni"){
+            G4cout << "Replacing eIoni model" << G4endl;
+            //first remove the old one:
+            pm->RemoveProcess(proc);
+
+            //then put in the new one
+            auto* neweIon = new G4eIonisation();
+            auto* model = new MyScaledIonisation();
+
+            model->SetLowEnergyLimit(0.1*keV);
+            model->SetHighEnergyLimit(100.0*GeV);
+
+            neweIon->SetEmModel(model, 1); //assigns the model to slot 1 of the process
+            pm->AddProcess(neweIon, -1, 1, 1);
+        }
+
     }
 
     AddStepMax();

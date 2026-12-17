@@ -53,5 +53,5 @@
 # /run/particle/dumpOrderingParam
 
 #Number of events to simulate
-#/run/beamOn 200
-/run/beamOn 1600000
+/run/beamOn 200
+#/run/beamOn 1600000

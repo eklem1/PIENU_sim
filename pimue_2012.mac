@@ -12,8 +12,7 @@
 # /process/inactivate eIoni
 # /process/inactivate eBrem
 
-/process/em/setBiasingFactor annihil 1.5 false   # this scales it up by +10% (0.9 for -10%)
-
+# /process/em/setBiasingFactor annihil 1.5 false   # this scales it up by +10% (0.9 for -10%)
 
 /run/verbose 0
 /event/verbose 0

@@ -32,6 +32,7 @@
 
 #include "G4Positron.hh"
 #include "G4eplusAnnihilation.hh"
+#include "G4eMultipleScattering.hh"
 #include "G4ProcessManager.hh"
 #include "G4ProcessVector.hh"
 #include "G4SystemOfUnits.hh"
@@ -1176,18 +1177,65 @@ void RunAction::BeginOfRunAction(const G4Run* aRun) {
 
             if (comp){
                 size_t idxRegion = 0;
-
                 auto* selected = comp->SelectModelForMaterial(
                     10.0*MeV, idxRegion
                 );
-
                 if (selected){
                     G4cout << "Selected annihilation model: "
                            << selected->GetName() << G4endl;
                 }
             }
         }
+        else if (proc->GetProcessName() == "msc"){
+            auto* comp = dynamic_cast<G4eMultipleScattering*>(proc);
+
+            if (comp){
+                size_t idxRegion = 0;
+                auto* selected = comp->SelectModel(
+                    10.0*MeV, idxRegion
+                );
+                if (selected){
+                    G4cout << "Selected msc model: "
+                           << selected->GetName() << G4endl;
+                }
+
+                auto* positron = G4Positron::PositronDefinition();
+
+              //checking mean free path of MSC
+              // Choose a material from your simulation
+              auto* material = G4Material::GetMaterial("G4_Si");
+
+              if (material) {
+                  for (G4double E : {1.0*MeV, 10.0*MeV, 100.0*MeV})
+                  {
+                      size_t idxRegion = 0;
+                      auto* model = comp->SelectModel(E, idxRegion);
+                      if (!model) continue;
+
+                      G4double sigma = model->CrossSectionPerVolume(
+                          material,
+                          positron,
+                          E,
+                          0.0,
+                          DBL_MAX
+                      );
+
+                      if (sigma > 0.0) {
+                          G4double lambda = 1.0 / sigma;
+
+                          G4cout << "E = " << E/MeV << " MeV"
+                                << ", model = " << model->GetName()
+                                << ", sigma = " << sigma*mm << " 1/mm"
+                                << ", lambda = " << lambda/mm << " mm"
+                                << G4endl;
+                      }
+                  }
+              }
+            }
+        }
     }
+
+    
 
     // Open Root
     OpenRoot();
